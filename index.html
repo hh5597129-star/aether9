@@ -1,0 +1,271 @@
+ <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AETHER-9 // أكاديمية الهاكينغ والعلوم — تصميم حنان</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Welcome Modal (Enter Player Name) -->
+  <div id="welcomeOverlay" class="modal-backdrop">
+    <div class="modal-window" style="max-width: 450px; text-align: center;">
+      <div style="font-size: 3.2rem; margin-bottom: 6px;">👾🔐</div>
+      <h2 style="color: #38bdf8; margin-bottom: 6px; font-size: 1.4rem;">مختبر AETHER-9 السري</h2>
+      <p style="color: #cbd5e1; font-size: 0.92rem; line-height: 1.6; margin-bottom: 16px;">
+        مرحباً بك في تجربة تجمع بين <b>الهاكينغ، البرمجة، اللغات الخمس، وأغرب أسرار العلوم</b>! اكتبي اسمك لبدء التدريب.
+      </p>
+      <input type="text" id="playerNameInput" placeholder="اكتبي اسمك هنا..." 
+        style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #38bdf8; background: #050811; color: #fff; font-family: 'Cairo', sans-serif; font-size: 1rem; text-align: center; margin-bottom: 14px; outline: none;">
+      <button class="action-btn" style="width: 100%; padding: 12px; font-size: 1.05rem;" onclick="startAdventure()">
+        🚀 دخول المختبر وبدء التحدي
+      </button>
+      <div style="margin-top: 14px; font-size: 0.8rem; color: #94a3b8;">
+        برمجة وتطوير: <b style="color: #f472b6;">حنان ✨</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Certificate Modal -->
+  <div id="victoryOverlay" class="modal-backdrop" style="display: none;">
+    <div class="modal-window" style="max-width: 480px; text-align: center; border-color: #fbbf24;">
+      <div style="font-size: 3.5rem; margin-bottom: 6px;">🏆👑</div>
+      <h2 style="color: #fbbf24; margin-bottom: 8px;">شهادة اجتياز مختبر AETHER-9</h2>
+      <p style="color: #e2e8f0; font-size: 0.95rem; line-height: 1.7;">
+        تُمنح هذه الشهادة إلى المبرمجة والمخترقة الأخلاقية:<br>
+        <strong id="certPlayerName" style="font-size: 1.35rem; color: #38bdf8; display: block; margin: 8px 0;">البطلة</strong>
+        لإتمامها بنجاح جميع الطوابق الخمسة وتعلم أساسيات التشفير، البرمجة، اللغات، والعلوم!
+      </p>
+      <div style="background: rgba(251, 191, 36, 0.1); border: 1px dashed #fbbf24; padding: 10px; border-radius: 10px; margin: 14px 0; font-family: 'JetBrains Mono', monospace; color: #fde68a;">
+        SCORE: <span id="certScore">0</span> ₡ // STATUS: MASTER HACKER
+      </div>
+      <div style="font-size: 0.85rem; color: #f472b6; margin-bottom: 14px;">
+        توقيع قائدة المختبر: <b>حنان 🌸</b>
+      </div>
+      <button class="action-btn" style="width: 100%;" onclick="document.getElementById('victoryOverlay').style.display='none'">
+        متابعة استكشاف الأرشيف ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Status Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="pulse-dot"></span>
+      <div>
+        <h1>AETHER-9 <span style="font-size:0.75rem; color:#f472b6;">CYBER ACADEMY</span></h1>
+        <small id="playerHudLabel">المتدربة: مستكشفة • إشراف: حنان</small>
+      </div>
+    </div>
+
+    <div class="stats-group">
+      <div class="stat-box">
+        <span class="stat-label">PROGRESS</span>
+        <span class="stat-val offline" id="progressDisplay">0 / 15</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">CREDITS</span>
+        <span class="stat-val credits" id="creditsDisplay">500 ₡</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">HINTS</span>
+        <span class="stat-val" id="hintsDisplay">3 💡</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">AUTO-HACK</span>
+        <span class="stat-val" id="autoHackDisplay">0 ⚡</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">BOOSTER</span>
+        <span class="stat-val" id="boosterDisplay">1x</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Facility Layout -->
+  <main class="facility-grid">
+
+    <!-- Left Column: Underground Map + Cyber Shop -->
+    <section class="panel map-panel">
+      <div class="panel-header">
+        <span>🗺️ طوابق المختبر (15 تحدي)</span>
+        <span class="badge">5 FLOORS</span>
+      </div>
+
+      <div class="blueprint-container" id="floorList">
+        <div class="floor-card active" data-floor="1" onclick="selectFloor(1)">
+          <div class="floor-tag">B1</div>
+          <div class="floor-info">
+            <h3>🇯🇵 TOKYO // CRYPTO & AI</h3>
+            <p id="floor-prog-1">التحديات المكتملة: 0 / 3</p>
+          </div>
+          <span class="status-icon" id="status-1">🔓</span>
+        </div>
+
+        <div class="floor-card locked" data-floor="2" onclick="selectFloor(2)">
+          <div class="floor-tag">B2</div>
+          <div class="floor-info">
+            <h3>🇰🇷 SEOUL // CYBER HACKING</h3>
+            <p id="floor-prog-2">التحديات المكتملة: 0 / 3</p>
+          </div>
+          <span class="status-icon" id="status-2">🔒</span>
+        </div>
+
+        <div class="floor-card locked" data-floor="3" onclick="selectFloor(3)">
+          <div class="floor-tag">B3</div>
+          <div class="floor-info">
+            <h3>🇨🇳 BEIJING // CODE & ALCHEMY</h3>
+            <p id="floor-prog-3">التحديات المكتملة: 0 / 3</p>
+          </div>
+          <span class="status-icon" id="status-3">🔒</span>
+        </div>
+
+        <div class="floor-card locked" data-floor="4" onclick="selectFloor(4)">
+          <div class="floor-tag">B4</div>
+          <div class="floor-info">
+            <h3>🇩🇿 ALGIERS // WEB SECURITY</h3>
+            <p id="floor-prog-4">التحديات المكتملة: 0 / 3</p>
+          </div>
+          <span class="status-icon" id="status-4">🔒</span>
+        </div>
+
+        <div class="floor-card locked" data-floor="5" onclick="selectFloor(5)">
+          <div class="floor-tag">B5</div>
+          <div class="floor-info">
+            <h3>🇬🇧 LONDON // MASTER CORE</h3>
+            <p id="floor-prog-5">التحديات المكتملة: 0 / 3</p>
+          </div>
+          <span class="status-icon" id="status-5">🔒</span>
+        </div>
+      </div>
+
+      <!-- Cyber Shop -->
+      <div class="panel-header" style="margin-top: 14px;">
+        <span>🛒 متجر أدوات الهاكر</span>
+        <span class="badge green">SHOP</span>
+      </div>
+            <div class="shop-grid">
+        <button class="shop-item-btn" onclick="buyItem('xray')">
+          <span>🕶️ نظارة X-Ray (كشف الحروف)</span>
+          <span class="price">350 ₡</span>
+        </button>
+        <button class="shop-item-btn" onclick="buyItem('mystery')">
+          <span>🎲 صندوق الحظ الغامض</span>
+          <span class="price">450 ₡</span>
+        </button>
+      </div>
+
+      <div class="shop-grid">
+        <button class="shop-item-btn" onclick="buyItem('hint')">
+          <span>💡 بطاقة مساعدة</span>
+          <span class="price">200 ₡</span>
+        </button>
+        <button class="shop-item-btn" onclick="buyItem('autohack')">
+          <span>⚡ كاسر شفرات (autohack)</span>
+          <span class="price">500 ₡</span>
+        </button>
+        <button class="shop-item-btn" id="buyBoosterBtn" onclick="buyItem('booster')">
+          <span>💎 مضاعف الأرباح (2x)</span>
+          <span class="price">800 ₡</span>
+        </button>
+      </div>
+
+      <button class="action-btn secondary" style="margin-top:10px; font-size:0.78rem; color:#f87171; border-color:rgba(248,113,113,0.3);" onclick="resetProgress()">
+        🔄 إعادة التحدي من الصفر
+      </button>
+    </section>
+
+    <!-- Center Column: Room Tabs + Scientist Comms + Visual Lab + Terminal -->
+    <section class="center-stack">
+      <div class="panel comms-panel">
+        <div class="panel-header">
+          <span id="commsHeader">📡 الطابق B1 // اليابان</span>
+          <span class="lang-badge" id="langBadge">日本語 (Japanese)</span>
+        </div>
+
+        <!-- 3 Sub-Rooms Tabs -->
+        <div class="rooms-tabs">
+          <button class="room-tab active" id="roomTab-0" onclick="selectRoom(0)">🚪 التحدي 1: البوابة</button>
+          <button class="room-tab" id="roomTab-1" onclick="selectRoom(1)">🔬 التحدي 2: المختبر</button>
+          <button class="room-tab" id="roomTab-2" onclick="selectRoom(2)">🔐 التحدي 3: الخزنة</button>
+        </div>
+
+        <div class="scientist-view">
+          <div class="avatar-box" id="scientistAvatar">👩‍🔬</div>
+          <div class="dialogue-box">
+            <div class="scientist-name" id="scientistName">د. أكيرا ساتو (Dr. Akira Sato)</div>
+            <div class="foreign-line" id="foreignText">"システムへようこそ！"</div>
+            <div class="pronunciation" id="pronunciationText">النطق: Shisutemu e yōkoso!</div>
+            <div class="arabic-trans" id="arabicText">الترجمة: أهلاً بك في النظام!</div>
+            
+            <div class="chat-controls">
+              <button class="voice-btn" onclick="speakLine()">🔊 استمع للصوت</button>
+              <button class="chat-chip" onclick="askScientist('phrase')">🗣️ علمني جملة جديدة</button>
+              <button class="chat-chip" onclick="askScientist('secret')">🤫 معلومة غريبة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Visual Lab Viewport -->
+      <div class="panel visual-lab-panel">
+        <div class="panel-header">
+          <span id="visualLabTitle">🎛️ المختبر البصري التفاعلي</span>
+          <span class="badge" id="visualLabStatus">INTERACTIVE LAB</span>
+        </div>
+        <div id="visualLabContainer" class="visual-lab-box"></div>
+      </div>
+
+      <!-- Cyber Terminal -->
+      <div class="panel terminal-panel">
+        <div class="panel-header">
+          <span>💻 CYBER HACKING TERMINAL</span>
+          <span class="badge green">ROOT ACCESS</span>
+        </div>
+
+        <div class="terminal-output" id="terminalOutput">
+          <div class="sys-msg">[SYSTEM] تم الاتصال بأكاديمية AETHER-9 للبرمجة والعلوم...</div>
+          <div class="sys-msg">[HINT] اكتب <b>help</b> لعرض جميع أوامر الاختراق والأدوات.</div>
+        </div>
+
+        <div class="terminal-input-row">
+          <span class="prompt">root@aether9:~$</span>
+          <input type="text" id="terminalInput" placeholder="اكتب الأمر هنا واضغط Enter..." autocomplete="off">
+          <button class="action-btn" onclick="runCommand()">تنفيذ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Room Mission & Science Archive -->
+    <section class="panel mission-panel">
+      <div class="panel-header">
+        <span>🎯 مهمة التحدي الحالي</span>
+        <span class="badge" id="missionReward">+250 ₡</span>
+      </div>
+
+      <div class="mission-card" id="missionContent">
+        <h3 id="missionTitle">اختراق البوابة</h3>
+        <p id="missionDesc">التعليمات...</p>
+        <div class="clue-box" id="hintDisplayArea" style="display:none;"></div>
+        <div class="mission-actions">
+          <button class="action-btn secondary" onclick="useHint()">💡 مساعدة</button>
+          <button class="action-btn autohack-btn" onclick="useAutoHack()">⚡ كسر تلقائي</button>
+        </div>
+      </div>
+
+      <div class="panel-header" style="margin-top: 16px;">
+        <span>📚 أرشيف البرمجة والعلوم</span>
+        <span class="badge" id="unlockedCount">0 / 15</span>
+      </div>
+
+      <div class="archive-list" id="archiveList">
+        <div class="archive-empty">أكملي التحديات لفتح دروس البرمجة، الهاكينغ، وأغرب أسرار العلوم...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
